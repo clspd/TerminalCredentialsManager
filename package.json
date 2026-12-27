@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview"
+  },
+  "keywords": [],
+  "author": "clspd",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "11",
+      "onFail": "download"
+    }
+  },
+  "type": "module",
+  "devDependencies": {
+    "vitepress": "2.0.0-alpha.20"
+  }
+}

@@ -1,2 +1,0 @@
-# TerminalCredentialsManager
-Terminal Credentials Manager
