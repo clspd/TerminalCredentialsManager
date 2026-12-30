@@ -6,6 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import top.clspd.terminalcredentialsmanager.R
+import app.MyApp.MyCredentialsManager.MyKotlin.screens.MainScreen
+import app.MyApp.MyCredentialsManager.MyKotlin.theme.TerminalCredentialsManagerTheme
 
 class MainPage : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -16,7 +18,9 @@ class MainPage : ComponentActivity() {
             return
         }
         setContent {
-
+            TerminalCredentialsManagerTheme {
+                MainScreen()
+            }
         }
     }
 

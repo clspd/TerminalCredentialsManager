@@ -26,6 +26,7 @@
         android:name="app.AppLogic.MainAppLogic.MyCredentialsManager.AppClass"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
+        android:directBootAware="true"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -43,6 +44,27 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name="app.MyApp.MyCredentialsManager.MyPermission.NotificationPermissionRequestActivity"
+            android:exported="false"
+            android:label="@string/title_permission_request"
+            android:theme="@style/Theme.Backdrop"
+            android:windowSoftInputMode="adjustResize" />
+        <service
+            android:name=".Protected.CredentialServer.CredentialTransactionService"
+            android:enabled="true"
+            android:exported="true"
+            tools:ignore="ExportedService" />
+        <receiver
+            android:name=".Public.CredentialServer.CredentialRequestHandlerReceiver"
+            android:directBootAware="true"
+            android:enabled="true"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="top.clspd.terminalcredentialsmanager.intent.action.REQUEST_BINDER" />
+            </intent-filter>
+        </receiver>
         <activity
             android:name="app.MyApp.MyCredentialsManager.MyPage.LauncherActivity"
             android:exported="false"
@@ -96,33 +118,6 @@
             android:label="@string/fragment_container2_label"
             android:theme="@style/Theme.Backdrop"
             android:windowSoftInputMode="adjustResize" />
-        <!--service
-            android:name=".Protected.CredentialServer.CredentialTransactionService"
-            android:enabled="true"
-            android:exported="true"
-            tools:ignore="ExportedService" />
-        <activity
-            android:name=".Public.CredentialServer.CredentialRequestHandlerActivity"
-            android:directBootAware="true"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:theme="@style/Theme.Backdrop">
-            <intent-filter>
-                <action android:name="top.clspd.terminalcredentialsmanager.intent.action.REQUEST_BINDER" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
-        <receiver
-            android:name=".Public.CredentialServer.CredentialRequestHandlerReceiver"
-            android:directBootAware="true"
-            android:enabled="true"
-            android:exported="true"
-            tools:ignore="ExportedReceiver">
-            <intent-filter>
-                <action android:name="top.clspd.terminalcredentialsmanager.intent.action.REQUEST_BINDER" />
-            </intent-filter>
-        </receiver-->
     </application>
 
 </manifest>

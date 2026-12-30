@@ -1,4 +1,4 @@
-package top.clspd.terminalcredentialsmanager.ui.theme
+package app.MyApp.MyCredentialsManager.MyKotlin.theme
 
 import androidx.compose.ui.graphics.Color
 

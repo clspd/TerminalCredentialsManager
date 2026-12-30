@@ -1,6 +1,5 @@
-package top.clspd.terminalcredentialsmanager.ui.theme
+package app.MyApp.MyCredentialsManager.MyKotlin.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme

@@ -35,6 +35,7 @@ int SetupDataDirectoryStructure(PCSTR lpszDataDirectory) {
     if (!InitDir(appDataDir / RECYCLE_BIN_NAME)) return err;
     if (!InitDir(appDataDir / TEMP_HIDDEN_DATA)) return err;
     if (!InitDir(appDataDir / USER_BACKUPS_DIR)) return err;
+    if (!InitDir(appDataDir / APP_RUN_FLAG_DIR)) return err;
     if (!InitDir(appDataDir / VENDORS_FILE_DIR)) return err;
 
     return 0;

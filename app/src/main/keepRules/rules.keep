@@ -17,13 +17,6 @@
 -keep class top.clspd.terminalcredentialsmanager.Protected.** { *; }
 -keep class top.clspd.terminalcredentialsmanager.Shared.** { *; }
 
-#-keep class * implements top.clspd.terminalcredentialsmanager.Shared.ShellProvider.intf.ShellProviderInterface { *; }
-#-keep interface top.clspd.terminalcredentialsmanager.Shared.ShellProvider.intf.** { *; }
-#-keepclassmembers class * implements top.clspd.terminalcredentialsmanager.Shared.ShellProvider.intf.ShellProviderInterface {
-#    public static final java.lang.String PROVIDER_NAME;
-#}
-#-keep class top.clspd.terminalcredentialsmanager.Shared.ShellProvider.registry.** { *; }
-#-keep class top.clspd.terminalcredentialsmanager.Shared.ShellProvider.data.** { *; }
 -keep class * extends androidx.room.RoomDatabase { <init>(); }
 -keep @androidx.room.Entity class * { *; }
 -keepclassmembers class * { @androidx.room.* <methods>; }
