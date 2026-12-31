@@ -8,6 +8,7 @@ import app.AppLogic.MainAppLogic.MyCredentialsManager.MyDataDirectory;
 public class MyDirectories {
     public static final String FLAGS_DIRECTORY = "flags";
     public static final String ENABLE_INTEGRATIONS_FLAG = "enable-integrations";
+    public static final String EXPERT_MODE_FLAG = "expert-mode";
 
     public static File getEnableIntegrationsFlagFile() {
         return new File(
@@ -20,11 +21,31 @@ public class MyDirectories {
         return getEnableIntegrationsFlagFile().exists();
     }
 
+    public static File getExpertModeFlagFile() {
+        return new File(
+                new File(MyDataDirectory.get(), FLAGS_DIRECTORY),
+                EXPERT_MODE_FLAG
+        );
+    }
+
+    public static boolean isExpertModeEnabled() {
+        return getExpertModeFlagFile().exists();
+    }
+
+    public static boolean setExpertModeEnabled(boolean enabled) {
+        return setFlag(getExpertModeFlagFile(), enabled);
+    }
+
     public static boolean setIntegrationsEnabled(boolean enabled) {
-        File flagFile = getEnableIntegrationsFlagFile();
+        return setFlag(getEnableIntegrationsFlagFile(), enabled);
+    }
+
+    private static boolean setFlag(File flagFile, boolean enabled) {
         try {
             if (enabled) {
                 if (!flagFile.exists()) {
+                    File parent = flagFile.getParentFile();
+                    if (parent != null && !parent.exists() && !parent.mkdirs()) return false;
                     if (!flagFile.createNewFile()) return false;
                 }
                 return flagFile.exists();

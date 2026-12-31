@@ -6,7 +6,7 @@ import app.MyApp.MyCredentialsManager.MyData.Base.AppDataEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class App(context: Context) {
+class AppData(context: Context) {
     private val dao = AppDatabase.getInstance(context.applicationContext).appDao()
 
     suspend fun getItem(key: String): String? {

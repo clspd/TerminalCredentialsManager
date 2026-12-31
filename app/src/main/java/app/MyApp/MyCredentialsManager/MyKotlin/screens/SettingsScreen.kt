@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
 import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
@@ -13,14 +14,18 @@ import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,17 +35,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.AppLogic.MainAppLogic.MyCredentialsManager.MyNative.SignalSender
+import app.MyApp.MyCommon.MySupport.MyFragmentContainer.FragmentContainerActivity
+import app.MyApp.MyCredentialsManager.MyConstants.MyDirectories
 import app.MyApp.MyCredentialsManager.LawAndCopyright.LicenseViewerActivity
 import app.MyApp.MyCredentialsManager.LawAndCopyright.OpenSourceLicensesActivity
 import app.MyApp.MyCredentialsManager.LawAndCopyright.PermissionExplanationActivity
 import app.MyApp.MyCredentialsManager.LawAndCopyright.ProductPageOverlayActivity
+import app.MyApp.MyCredentialsManager.MyFragment.CredentialTemplatesManagementFragment
 import app.MyApp.MyCredentialsManager.MyPage.AboutActivity
 import app.MyApp.MyCredentialsManager.MyPage.LauncherActivity
 import top.clspd.terminalcredentialsmanager.R
@@ -60,6 +70,7 @@ private data class SettingsEntry(
 private data class SettingsGroup(
     @StringRes val titleRes: Int,
     val entries: List<SettingsEntry>,
+    val showExpertMode: Boolean = false,
 )
 
 @Composable
@@ -67,10 +78,28 @@ internal fun SettingsScreen() {
     val context = LocalContext.current
     var showAcceptLicenseDialog by rememberSaveable { mutableStateOf(false) }
     var showUninstallDialog by rememberSaveable { mutableStateOf(false) }
+    var expertModeEnabled by rememberSaveable {
+        mutableStateOf(MyDirectories.isExpertModeEnabled())
+    }
 
     val groups = listOf(
         SettingsGroup(
             titleRes = R.string.settings_general,
+            showExpertMode = true,
+            entries = emptyList(),
+        ),
+        SettingsGroup(
+            titleRes = R.string.settings_credential_templates,
+            entries = listOf(
+                SettingsEntry(
+                    titleRes = R.string.settings_manage_credential_templates_title,
+                    summaryRes = R.string.settings_manage_credential_templates_summary,
+                    onClick = { openCredentialTemplatesManagement(context) },
+                ),
+            ),
+        ),
+        SettingsGroup(
+            titleRes = R.string.settings_troubleshoot,
             entries = listOf(
                 SettingsEntry(
                     titleRes = R.string.settings_ignore_battery_optimization_title,
@@ -164,6 +193,20 @@ internal fun SettingsScreen() {
                 color = MaterialTheme.colorScheme.primary,
             )
             Spacer(modifier = Modifier.height(8.dp))
+            if (group.showExpertMode) {
+                SettingsCheckboxItem(
+                    title = stringResource(R.string.settings_expert_mode_title),
+                    summary = stringResource(R.string.settings_expert_mode_summary),
+                    checked = expertModeEnabled,
+                    onCheckedChange = { enable ->
+                        if (MyDirectories.setExpertModeEnabled(enable)) {
+                            expertModeEnabled = enable
+                        } else {
+                            Toast.makeText(context, R.string.Failed, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                )
+            }
             group.entries.forEach { entry ->
                 SettingsItem(
                     title = stringResource(entry.titleRes),
@@ -235,6 +278,42 @@ internal fun SettingsScreen() {
 }
 
 @Composable
+private fun SettingsCheckboxItem(
+    title: String,
+    summary: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = checked,
+                role = Role.Checkbox,
+                onValueChange = onCheckedChange,
+            )
+            .padding(
+                start = SettingsContentStartPadding,
+                top = 16.dp,
+                end = SettingsContentEndPadding,
+                bottom = 16.dp,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SettingsItem(
+            title = title,
+            summary = summary,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(modifier = Modifier.width(16.dp))
+        Checkbox(
+            checked = checked,
+            onCheckedChange = null,
+        )
+    }
+}
+
+@Composable
 private fun SettingsItem(
     title: String,
     summary: String,
@@ -294,6 +373,16 @@ private fun openLicenseViewer(context: Context, rawResourceId: Int) {
 
 private fun openActivity(context: Context, activityClass: Class<*>) {
     context.startActivity(Intent(context, activityClass))
+}
+
+private fun openCredentialTemplatesManagement(context: Context) {
+    context.startActivity(
+        FragmentContainerActivity.createIntent(
+            context,
+            CredentialTemplatesManagementFragment::class.java,
+            Bundle(),
+        ),
+    )
 }
 
 private fun openFeedback(context: Context) {
