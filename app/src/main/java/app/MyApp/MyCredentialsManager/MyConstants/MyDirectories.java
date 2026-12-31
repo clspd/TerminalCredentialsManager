@@ -45,7 +45,7 @@ public class MyDirectories {
             if (enabled) {
                 if (!flagFile.exists()) {
                     File parent = flagFile.getParentFile();
-                    if (parent != null && !parent.exists() && !parent.mkdirs()) return false;
+                    if (parent != null && !parent.exists()) return false;
                     if (!flagFile.createNewFile()) return false;
                 }
                 return flagFile.exists();

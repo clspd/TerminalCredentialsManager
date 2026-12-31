@@ -5,6 +5,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.annotation.StringRes
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import top.clspd.terminalcredentialsmanager.R
 
@@ -13,24 +15,47 @@ internal sealed interface CredentialTemplateListItem {
 
     data class Empty(@StringRes val messageRes: Int) : CredentialTemplateListItem
 
-    data class Template(val name: String, val id: String) : CredentialTemplateListItem
+    data class Template(
+        val name: String,
+        val id: String,
+        val expertModeEnabled: Boolean,
+    ) : CredentialTemplateListItem
+}
+
+private object CredentialTemplateDiffCallback :
+    DiffUtil.ItemCallback<CredentialTemplateListItem>() {
+    override fun areItemsTheSame(
+        oldItem: CredentialTemplateListItem,
+        newItem: CredentialTemplateListItem,
+    ): Boolean {
+        return when (oldItem) {
+            is CredentialTemplateListItem.Header ->
+                newItem is CredentialTemplateListItem.Header &&
+                    oldItem.titleRes == newItem.titleRes
+
+            is CredentialTemplateListItem.Empty ->
+                newItem is CredentialTemplateListItem.Empty &&
+                    oldItem.messageRes == newItem.messageRes
+
+            is CredentialTemplateListItem.Template ->
+                newItem is CredentialTemplateListItem.Template && oldItem.id == newItem.id
+        }
+    }
+
+    override fun areContentsTheSame(
+        oldItem: CredentialTemplateListItem,
+        newItem: CredentialTemplateListItem,
+    ): Boolean = oldItem == newItem
 }
 
 internal class MyCredentialTemplateRecyclerViewAdapter(
     private val onTemplateClick: () -> Unit,
-) :
-    RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-    private var items: List<CredentialTemplateListItem> = emptyList()
-    private var expertModeEnabled: Boolean = false
-
-    fun submitList(newItems: List<CredentialTemplateListItem>, expertModeEnabled: Boolean) {
-        items = newItems
-        this.expertModeEnabled = expertModeEnabled
-        notifyDataSetChanged()
-    }
+) : ListAdapter<CredentialTemplateListItem, RecyclerView.ViewHolder>(
+    CredentialTemplateDiffCallback,
+) {
 
     override fun getItemViewType(position: Int): Int {
-        return when (items[position]) {
+        return when (getItem(position)) {
             is CredentialTemplateListItem.Header -> TYPE_HEADER
             is CredentialTemplateListItem.Empty -> TYPE_EMPTY
             is CredentialTemplateListItem.Template -> TYPE_TEMPLATE
@@ -58,15 +83,13 @@ internal class MyCredentialTemplateRecyclerViewAdapter(
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        when (val item = items[position]) {
+        when (val item = getItem(position)) {
             is CredentialTemplateListItem.Header -> (holder as HeaderViewHolder).bind(item)
             is CredentialTemplateListItem.Empty -> (holder as EmptyViewHolder).bind(item)
             is CredentialTemplateListItem.Template ->
-                (holder as TemplateViewHolder).bind(item, expertModeEnabled)
+                (holder as TemplateViewHolder).bind(item)
         }
     }
-
-    override fun getItemCount(): Int = items.size
 
     private class HeaderViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         private val title: TextView = view.findViewById(R.id.section_title)
@@ -87,10 +110,10 @@ internal class MyCredentialTemplateRecyclerViewAdapter(
             view.setOnClickListener { onTemplateClick() }
         }
 
-        fun bind(item: CredentialTemplateListItem.Template, expertModeEnabled: Boolean) {
+        fun bind(item: CredentialTemplateListItem.Template) {
             templateName.text = item.name
             templateId.text = item.id
-            templateId.visibility = if (expertModeEnabled) View.VISIBLE else View.GONE
+            templateId.visibility = if (item.expertModeEnabled) View.VISIBLE else View.GONE
         }
     }
 

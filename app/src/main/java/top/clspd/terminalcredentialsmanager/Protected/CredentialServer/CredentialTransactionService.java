@@ -23,6 +23,7 @@ public class CredentialTransactionService extends Service {
                 }
                 return true;
             }
+            if (reply != null) reply.writeInt(0);
 //            { // TODO: check permissions
 //                // not checked, check it
 //                int callingUid = Binder.getCallingUid();
@@ -51,8 +52,10 @@ public class CredentialTransactionService extends Service {
                     }
                     return true;
                 }
-                reply.writeInt(0);
-                reply.writeString("TODO: implement this");
+                if (reply != null) {
+                    reply.writeInt(0);
+                    reply.writeString("TODO: implement this");
+                }
                 return true;
             }
             return super.onTransact(code, data, reply, flags);

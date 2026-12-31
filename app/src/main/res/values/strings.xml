@@ -15,6 +15,8 @@
     <string name="Copy">Copy</string>
     <string name="app_prefs_name">AppPrefs</string>
     <string name="about">About</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="title_activity_license">License</string>
     <string name="title_permission_request">Permission Request</string>
     <string name="close_the_app_now">Close the application now</string>
@@ -119,6 +121,7 @@
     <string name="integrations_client_sh_filename">CredentialClient.sh</string>
     <string name="integrations_client_enable_required">You need to enable integrations first to use the client. Do you want to enable now?</string>
     <string name="integrations_client_dialog_content">Next we will open two save file dialogs by using Storage Access Framework. The first file is the runtime library and the second file is a command wrapper. We recommend you not to change their names.\nAfter that, you can put these files to your terminal application. By running the wrapper script using a shell, you can use the client with Terminal Credentials Manager. If you are ready, you can click Continue button.</string>
-    <string name="integrations_client_dialog_alternative_method">Alternative Method...</string>
+    <string name="integrations_client_dialog_alternative_method">Alternative Method…</string>
     <string name="integrations_client_dialog_alternative_content">You can use the alternative method if you are having trouble using the recommended method, but after every update of this application you will need to reconfigure the method.\nThe alternative method is:\n\n%1$s\n\nDo you want to copy it?</string>
+    <string name="fragment_edit_credential_template_title">Edit Credential Template</string>
 </resources>

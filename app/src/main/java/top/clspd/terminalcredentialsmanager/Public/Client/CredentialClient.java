@@ -13,6 +13,15 @@ public class CredentialClient {
         binder = binder1;
     }
 
+    void ensureNoException(Parcel reply) {
+        int hasException = reply.readInt();
+        if (hasException != 0) {
+            String text = reply.readString();
+            if (text == null) text = "Unknown server error";
+            throw new RuntimeException("Code " + hasException + ": " + text);
+        }
+    }
+
     public boolean ping() {
         Parcel data = Parcel.obtain();
         Parcel reply = Parcel.obtain();
@@ -21,6 +30,7 @@ public class CredentialClient {
             data.writeInterfaceToken(CredentialTransactionConstants.INTERFACE_NAME);
             boolean success = binder.transact(CredentialTransactionConstants.CODE_PING, data, reply, 0);
             if (success) {
+                ensureNoException(reply);
                 int resultCode = reply.readInt();
                 if (resultCode != CredentialTransactionConstants.PROTOCOL_VERSION) throw new UnsupportedOperationException("Protocol version not supported");
                 return true;

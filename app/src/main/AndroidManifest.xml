@@ -18,8 +18,6 @@
 
             <data android:scheme="https" />
         </intent>
-
-        <package android:name="moe.shizuku.privileged.api" />
     </queries>
 
     <application
