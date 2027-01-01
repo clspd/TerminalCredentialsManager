@@ -28,7 +28,7 @@ public class Main {
     }
 
     private static int RealMain(String[] args, IBinder binder, Handler handler) {
-        if (args.length < 2) {
+        if (args.length < 1) {
             System.err.println("Empty command");
             return 22;
         }
