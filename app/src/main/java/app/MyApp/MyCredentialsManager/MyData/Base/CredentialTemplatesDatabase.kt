@@ -30,8 +30,8 @@ data class CredentialTemplateEntity(
     val type: Int,
     @ColumnInfo(name = "fields")
     val fields: String,
-    @ColumnInfo(name = "default_value")
-    val defaultValue: String,
+    @ColumnInfo(name = "default_field")
+    val defaultField: String,
 )
 
 @Database(

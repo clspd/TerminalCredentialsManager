@@ -172,7 +172,7 @@ class EditCredentialTemplateFragment : Fragment() {
                     return@launch
                 }
                 restoreFieldRows(fields)
-                refreshDefaultFieldOptions(loaded.defaultValue)
+                refreshDefaultFieldOptions(loaded.defaultField)
             }
             applyReadOnlyState()
         }

@@ -36,14 +36,14 @@ internal interface CredentialTemplatesDao {
     suspend fun insertTemplate(template: CredentialTemplateEntity)
 
     @Query(
-        "UPDATE templates SET name = :name, fields = :fields, default_value = :defaultValue " +
+        "UPDATE templates SET name = :name, fields = :fields, default_field = :defaultField " +
             "WHERE id = :id AND type = 1",
     )
     suspend fun updateCustomTemplate(
         id: String,
         name: String,
         fields: String,
-        defaultValue: String,
+        defaultField: String,
     ): Int
 
     @Query("DELETE FROM templates WHERE id = :id AND type = 1")

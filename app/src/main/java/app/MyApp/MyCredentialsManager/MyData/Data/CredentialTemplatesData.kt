@@ -61,7 +61,7 @@ class CredentialTemplatesData(context: Context) {
     suspend fun createCustomTemplate(
         name: String,
         fields: String,
-        defaultValue: String,
+        defaultField: String,
     ): Boolean {
         return withContext(Dispatchers.IO) {
             try {
@@ -72,7 +72,7 @@ class CredentialTemplatesData(context: Context) {
                             name = name,
                             type = TYPE_CUSTOM,
                             fields = fields,
-                            defaultValue = defaultValue,
+                            defaultField = defaultField,
                             order = dao.getNextCustomOrder(),
                         ),
                     )
@@ -88,10 +88,10 @@ class CredentialTemplatesData(context: Context) {
         id: String,
         name: String,
         fields: String,
-        defaultValue: String,
+        defaultField: String,
     ): Boolean {
         return withContext(Dispatchers.IO) {
-            dao.updateCustomTemplate(id, name, fields, defaultValue) > 0
+            dao.updateCustomTemplate(id, name, fields, defaultField) > 0
         }
     }
 
@@ -142,7 +142,7 @@ class CredentialTemplatesData(context: Context) {
                 order = index,
                 type = TYPE_BUILTIN,
                 fields = gson.toJson(template.get("fields")),
-                defaultValue = if (defaultField == null || defaultField.isJsonNull) {
+                defaultField = if (defaultField == null || defaultField.isJsonNull) {
                     ""
                 } else {
                     defaultField.asString
