@@ -24,6 +24,8 @@ data class CredentialTemplateEntity(
     val id: String,
     @ColumnInfo(name = "name")
     val name: String,
+    @ColumnInfo(name = "order")
+    val order: Int,
     @ColumnInfo(name = "type")
     val type: Int,
     @ColumnInfo(name = "fields")

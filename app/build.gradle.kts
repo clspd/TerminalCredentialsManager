@@ -16,8 +16,8 @@ android {
         applicationId = "top.clspd.terminalcredentialsmanager"
         minSdk = 28
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.0.2-internal-test"
+        versionCode = 3
+        versionName = "0.0.3-internal-test"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

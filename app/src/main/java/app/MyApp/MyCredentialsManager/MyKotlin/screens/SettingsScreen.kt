@@ -2,8 +2,10 @@ package app.MyApp.MyCredentialsManager.MyKotlin.screens
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -56,6 +58,8 @@ import app.MyApp.MyCredentialsManager.MyPage.LauncherActivity
 import top.clspd.terminalcredentialsmanager.R
 import androidx.core.net.toUri
 import androidx.core.content.edit
+import app.MyApp.MyCommon.MySupport.MyFragmentContainer.FragmentDialogContainerActivity
+import app.MyApp.MyCredentialsManager.MyFragment.ResetApplicationConfirmFragment
 
 private const val LICENSE_ACCEPTED_KEY = "LicenseAccepted"
 private val SettingsContentStartPadding = 72.dp
@@ -160,6 +164,16 @@ internal fun SettingsScreen() {
                     titleRes = R.string.settings_close_app_title,
                     summaryRes = R.string.settings_close_app_summary,
                     onClick = { closeApplication(context) },
+                ),
+            ),
+        ),
+        SettingsGroup(
+            titleRes = R.string.settings_danger_zone,
+            entries = listOf(
+                SettingsEntry(
+                    titleRes = R.string.settings_reset_app_title,
+                    summaryRes = R.string.settings_reset_app_summary,
+                    onClick = { showResetAppFirstConfirmDialog(context) },
                 ),
                 SettingsEntry(
                     titleRes = R.string.settings_uninstall_app_title,
@@ -275,6 +289,19 @@ internal fun SettingsScreen() {
             },
         )
     }
+}
+
+fun showResetAppFirstConfirmDialog(context: Context) {
+    val dialog = AlertDialog.Builder(context)
+    dialog.setTitle(R.string.Confirm)
+    dialog.setMessage(R.string.settings_reset_app_confirm_dialog_content)
+    dialog.setPositiveButton(R.string.Continue, { _, _ ->
+        context.startActivity(FragmentDialogContainerActivity.createIntent(context,
+            ResetApplicationConfirmFragment::class.java, Bundle(),
+            ResetApplicationConfirmFragment.getTitle(context), true))
+    })
+    dialog.setNegativeButton(R.string.Cancel, null)
+    dialog.show()
 }
 
 @Composable

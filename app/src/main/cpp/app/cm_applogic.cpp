@@ -1,15 +1,15 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <sys/wait.h>
 #include <cerrno>
 #include <set>
 #include <string>
 #include <filesystem>
+#include <jni.h>
 #include "cm_config.h"
+#include "sharedutil.h"
 using namespace std;
-using PCSTR = const char*;
-inline bool E_FAILED(int result) { return result != 0; }
-
 
 
 int SetupDataDirectoryStructure(PCSTR lpszDataDirectory) {
@@ -41,5 +41,27 @@ int SetupDataDirectoryStructure(PCSTR lpszDataDirectory) {
     return 0;
 }
 
+
+extern "C"
+JNIEXPORT jint JNICALL
+Java_app_AppLogic_MainAppLogic_MyCredentialsManager_MyNative_DataDestroyer_DestroyAllData(
+        JNIEnv *env, jclass clazz, jstring _data_folder) {
+    LOAD_STR_PARAM(data_folder);
+    if (!data_folder[0]) return 1;
+    auto value = fork();
+    if (value < 0) {
+        if (errno) return errno;
+        return 1;
+    }
+    if (value == 0) {
+        execl("/system/bin/sh", "/system/bin/sh", "-c", ("rm -fr -- \""s + data_folder + "\"/{*,.*}").c_str(), nullptr);
+        _exit(126);
+    }
+    int status = 1;
+    if (waitpid(value, &status, 0) == -1) return errno;
+    if (!WIFEXITED(status)) return EBUSY;
+    if (WEXITSTATUS(status) == 126) return ENOEXEC;
+    return 0;
+}
 
 

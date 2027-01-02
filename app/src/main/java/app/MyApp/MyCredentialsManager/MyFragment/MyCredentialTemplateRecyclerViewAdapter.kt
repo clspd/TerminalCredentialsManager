@@ -5,9 +5,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.annotation.StringRes
+import androidx.appcompat.widget.PopupMenu
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import app.MyApp.MyCredentialsManager.MyData.Data.CredentialTemplatesData
 import top.clspd.terminalcredentialsmanager.R
 
 internal sealed interface CredentialTemplateListItem {
@@ -18,8 +20,18 @@ internal sealed interface CredentialTemplateListItem {
     data class Template(
         val name: String,
         val id: String,
+        val type: Int,
         val expertModeEnabled: Boolean,
     ) : CredentialTemplateListItem
+}
+
+internal enum class CredentialTemplateAction {
+    EDIT,
+    MOVE_TO_TOP,
+    MOVE_UP,
+    MOVE_DOWN,
+    MOVE_TO_BOTTOM,
+    DELETE,
 }
 
 private object CredentialTemplateDiffCallback :
@@ -49,13 +61,19 @@ private object CredentialTemplateDiffCallback :
 }
 
 internal class MyCredentialTemplateRecyclerViewAdapter(
-    private val onTemplateClick: () -> Unit,
+    private val onTemplateClick: (CredentialTemplateListItem.Template) -> Unit,
+    private val onTemplateAction: (
+        CredentialTemplateListItem.Template,
+        CredentialTemplateAction,
+    ) -> Unit,
 ) : ListAdapter<CredentialTemplateListItem, RecyclerView.ViewHolder>(
     CredentialTemplateDiffCallback,
 ) {
 
     override fun getItemViewType(position: Int): Int {
-        return when (getItem(position)) {
+        val item = getItem(position)
+            ?: throw IllegalStateException("No item at position $position")
+        return when (item) {
             is CredentialTemplateListItem.Header -> TYPE_HEADER
             is CredentialTemplateListItem.Empty -> TYPE_EMPTY
             is CredentialTemplateListItem.Template -> TYPE_TEMPLATE
@@ -76,6 +94,7 @@ internal class MyCredentialTemplateRecyclerViewAdapter(
             TYPE_TEMPLATE -> TemplateViewHolder(
                 inflater.inflate(R.layout.item_credential_template, parent, false),
                 onTemplateClick,
+                onTemplateAction,
             )
 
             else -> throw IllegalArgumentException("Unknown view type: $viewType")
@@ -83,7 +102,9 @@ internal class MyCredentialTemplateRecyclerViewAdapter(
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        when (val item = getItem(position)) {
+        val item = getItem(position)
+            ?: throw IllegalStateException("No item at position $position")
+        when (item) {
             is CredentialTemplateListItem.Header -> (holder as HeaderViewHolder).bind(item)
             is CredentialTemplateListItem.Empty -> (holder as EmptyViewHolder).bind(item)
             is CredentialTemplateListItem.Template ->
@@ -101,19 +122,71 @@ internal class MyCredentialTemplateRecyclerViewAdapter(
 
     private class TemplateViewHolder(
         view: View,
-        onTemplateClick: () -> Unit,
+        private val onTemplateClick: (CredentialTemplateListItem.Template) -> Unit,
+        private val onTemplateAction: (
+            CredentialTemplateListItem.Template,
+            CredentialTemplateAction,
+        ) -> Unit,
     ) : RecyclerView.ViewHolder(view) {
         private val templateName: TextView = view.findViewById(R.id.template_name)
         private val templateId: TextView = view.findViewById(R.id.template_id)
-
-        init {
-            view.setOnClickListener { onTemplateClick() }
-        }
 
         fun bind(item: CredentialTemplateListItem.Template) {
             templateName.text = item.name
             templateId.text = item.id
             templateId.visibility = if (item.expertModeEnabled) View.VISIBLE else View.GONE
+            itemView.setOnClickListener { onTemplateClick(item) }
+            itemView.setOnLongClickListener { anchor ->
+                showTemplateMenu(anchor, item)
+                true
+            }
+        }
+
+        private fun showTemplateMenu(
+            anchor: View,
+            item: CredentialTemplateListItem.Template,
+        ) {
+            val popup = PopupMenu(anchor.context, anchor)
+            popup.menuInflater.inflate(R.menu.credential_template_actions, popup.menu)
+            val menu = popup.menu
+            val isCustom = item.type == CredentialTemplatesData.TYPE_CUSTOM
+            menu.findItem(R.id.credential_template_menu_edit).setTitle(
+                if (isCustom) {
+                    R.string.credential_template_menu_edit
+                } else {
+                    R.string.credential_template_menu_view
+                },
+            )
+            listOf(
+                R.id.credential_template_menu_move_top,
+                R.id.credential_template_menu_move_up,
+                R.id.credential_template_menu_move_down,
+                R.id.credential_template_menu_move_bottom,
+                R.id.credential_template_menu_delete,
+            ).forEach { itemId ->
+                menu.findItem(itemId).isEnabled = isCustom
+            }
+            menu.setGroupDividerEnabled(true)
+            popup.setOnMenuItemClickListener { menuItem ->
+                val action = when (menuItem.itemId) {
+                    R.id.credential_template_menu_edit -> CredentialTemplateAction.EDIT
+                    R.id.credential_template_menu_move_top ->
+                        CredentialTemplateAction.MOVE_TO_TOP
+
+                    R.id.credential_template_menu_move_up -> CredentialTemplateAction.MOVE_UP
+                    R.id.credential_template_menu_move_down ->
+                        CredentialTemplateAction.MOVE_DOWN
+
+                    R.id.credential_template_menu_move_bottom ->
+                        CredentialTemplateAction.MOVE_TO_BOTTOM
+
+                    R.id.credential_template_menu_delete -> CredentialTemplateAction.DELETE
+                    else -> return@setOnMenuItemClickListener false
+                }
+                onTemplateAction(item, action)
+                true
+            }
+            popup.show()
         }
     }
 

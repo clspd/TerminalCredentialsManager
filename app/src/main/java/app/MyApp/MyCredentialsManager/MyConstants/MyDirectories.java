@@ -7,8 +7,24 @@ import app.AppLogic.MainAppLogic.MyCredentialsManager.MyDataDirectory;
 
 public class MyDirectories {
     public static final String FLAGS_DIRECTORY = "flags";
+    public static final String USED_FLAG = "used";
     public static final String ENABLE_INTEGRATIONS_FLAG = "enable-integrations";
     public static final String EXPERT_MODE_FLAG = "expert-mode";
+
+    public static File getUsedFlagFile() {
+        return new File(
+                new File(MyDataDirectory.get(), FLAGS_DIRECTORY),
+                USED_FLAG
+        );
+    }
+
+    public static boolean isUsed() {
+        return getUsedFlagFile().exists();
+    }
+
+    public static boolean setUsed(boolean used) {
+        return setFlag(getUsedFlagFile(), used);
+    }
 
     public static File getEnableIntegrationsFlagFile() {
         return new File(
@@ -45,7 +61,7 @@ public class MyDirectories {
             if (enabled) {
                 if (!flagFile.exists()) {
                     File parent = flagFile.getParentFile();
-                    if (parent != null && !parent.exists()) return false;
+                    if (parent != null && !parent.exists() && !parent.mkdirs()) return false;
                     if (!flagFile.createNewFile()) return false;
                 }
                 return flagFile.exists();

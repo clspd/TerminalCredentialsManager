@@ -20,6 +20,35 @@ internal interface CredentialTemplatesDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTemplates(templates: List<CredentialTemplateEntity>)
 
-    @Query("SELECT * FROM templates ORDER BY type ASC, id ASC")
+    @Query("SELECT * FROM templates ORDER BY type ASC, `order` ASC, id ASC")
     suspend fun getTemplates(): List<CredentialTemplateEntity>
+
+    @Query("SELECT * FROM templates WHERE type = 1 ORDER BY `order` ASC, id ASC")
+    suspend fun getCustomTemplates(): List<CredentialTemplateEntity>
+
+    @Query("SELECT COALESCE(MAX(`order`), -1) + 1 FROM templates WHERE type = 1")
+    suspend fun getNextCustomOrder(): Int
+
+    @Query("SELECT * FROM templates WHERE id = :id LIMIT 1")
+    suspend fun getTemplate(id: String): CredentialTemplateEntity?
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertTemplate(template: CredentialTemplateEntity)
+
+    @Query(
+        "UPDATE templates SET name = :name, fields = :fields, default_value = :defaultValue " +
+            "WHERE id = :id AND type = 1",
+    )
+    suspend fun updateCustomTemplate(
+        id: String,
+        name: String,
+        fields: String,
+        defaultValue: String,
+    ): Int
+
+    @Query("DELETE FROM templates WHERE id = :id AND type = 1")
+    suspend fun deleteCustomTemplate(id: String): Int
+
+    @Query("UPDATE templates SET `order` = :order WHERE id = :id AND type = 1")
+    suspend fun updateCustomOrder(id: String, order: Int): Int
 }

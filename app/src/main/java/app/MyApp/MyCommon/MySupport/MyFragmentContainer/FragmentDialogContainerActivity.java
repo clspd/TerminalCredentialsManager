@@ -36,7 +36,6 @@ public class FragmentDialogContainerActivity extends AppCompatActivity {
         if (savedInstanceState == null) {
             String className = getIntent().getStringExtra("Name");
             Bundle Parameters = getIntent().getBundleExtra("Parameters");
-            closeOnBackdropClick = getIntent().getBooleanExtra("CloseOnBackdropClick", false);
             if (className == null || Parameters == null) {
                 finish();
                 return;
@@ -54,6 +53,7 @@ public class FragmentDialogContainerActivity extends AppCompatActivity {
             }
             Log.i("FragmentDialogContainer", "Fragment successfully created");
         }
+        closeOnBackdropClick = getIntent().getBooleanExtra("CloseOnBackdropClick", false);
         findViewById(R.id.overlay).setOnClickListener((v) -> { if (closeOnBackdropClick) finish(); });
         findViewById(R.id.dialog).setOnClickListener((v) -> {});
         String title = getIntent().getStringExtra("Title");

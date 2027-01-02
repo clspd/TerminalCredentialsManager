@@ -25,30 +25,9 @@
 #include <set>
 #include <filesystem>
 #include <utility>
-#include <sys/wait.h>
 #include "cm_config.h"
+#include "sharedutil.h"
 using namespace std;
-
-class RAIIHelper {
-protected:
-    using cb_t = std::function<void()>;
-    cb_t cb;
-public:
-    RAIIHelper(cb_t cb): cb(std::move(cb)) {}
-    ~RAIIHelper() {
-        if (cb) cb();
-    }
-    RAIIHelper(const RAIIHelper&) = delete;
-    RAIIHelper& operator=(const RAIIHelper&) = delete;
-};
-using PCSTR = const char*;
-#define LOAD_STR_PARAM(name) \
-PCSTR name = env->GetStringUTFChars(_ ## name, nullptr); \
-if (!name) return ENOMEM; \
-RAIIHelper _strRemover_ ## name ([env, name, _ ## name] { env->ReleaseStringUTFChars(_ ## name, name); })
-inline bool E_FAILED(int result) { return result != 0; }
-
-// ----------
 
 int SetupDataDirectoryStructure(PCSTR lpszDataDirectory);
 

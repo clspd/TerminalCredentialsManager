@@ -12,6 +12,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import top.clspd.terminalcredentialsmanager.R
+import java.util.UUID
 
 class CredentialTemplatesData(context: Context) {
     private val appContext = context.applicationContext
@@ -50,6 +51,80 @@ class CredentialTemplatesData(context: Context) {
         }
     }
 
+    suspend fun getTemplate(id: String): CredentialTemplateEntity? {
+        syncBuiltinTemplates()
+        return withContext(Dispatchers.IO) {
+            dao.getTemplate(id)
+        }
+    }
+
+    suspend fun createCustomTemplate(
+        name: String,
+        fields: String,
+        defaultValue: String,
+    ): Boolean {
+        return withContext(Dispatchers.IO) {
+            try {
+                database.withTransaction {
+                    dao.insertTemplate(
+                        CredentialTemplateEntity(
+                            id = UUID.randomUUID().toString(),
+                            name = name,
+                            type = TYPE_CUSTOM,
+                            fields = fields,
+                            defaultValue = defaultValue,
+                            order = dao.getNextCustomOrder(),
+                        ),
+                    )
+                }
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+    }
+
+    suspend fun updateCustomTemplate(
+        id: String,
+        name: String,
+        fields: String,
+        defaultValue: String,
+    ): Boolean {
+        return withContext(Dispatchers.IO) {
+            dao.updateCustomTemplate(id, name, fields, defaultValue) > 0
+        }
+    }
+
+    suspend fun deleteCustomTemplate(id: String): Boolean {
+        return withContext(Dispatchers.IO) {
+            dao.deleteCustomTemplate(id) > 0
+        }
+    }
+
+    suspend fun moveCustomTemplate(id: String, move: CredentialTemplateMove): Boolean {
+        return withContext(Dispatchers.IO) {
+            database.withTransaction {
+                val templates = dao.getCustomTemplates().toMutableList()
+                val index = templates.indexOfFirst { it.id == id }
+                if (index == -1) return@withTransaction false
+                val targetIndex = when (move) {
+                    CredentialTemplateMove.TO_TOP -> 0
+                    CredentialTemplateMove.UP -> (index - 1).coerceAtLeast(0)
+                    CredentialTemplateMove.DOWN -> (index + 1).coerceAtMost(templates.lastIndex)
+                    CredentialTemplateMove.TO_BOTTOM -> templates.lastIndex
+                }
+                if (targetIndex == index) return@withTransaction true
+
+                val moved = templates.removeAt(index)
+                templates.add(targetIndex, moved)
+                templates.forEachIndexed { order, template ->
+                    dao.updateCustomOrder(template.id, order)
+                }
+                true
+            }
+        }
+    }
+
     private fun readBuiltinTemplateBundle(): BuiltinTemplateBundle {
         val json = appContext.resources.openRawResource(R.raw.default_credentials_templates)
             .bufferedReader(Charsets.UTF_8)
@@ -57,13 +132,14 @@ class CredentialTemplatesData(context: Context) {
         val data = JsonParser.parseString(json).asJsonObject
             .getAsJsonObject("data")
         val version = data.get("version").asInt
-        val templates = data.getAsJsonArray("data").map { element ->
+        val templates = data.getAsJsonArray("data").mapIndexed { index, element ->
             val template = element.asJsonObject
             val name = template.get("name")
             val defaultField = template.get("default_field")
             CredentialTemplateEntity(
                 id = template.get("id").asString,
                 name = if (name == null || name.isJsonNull) "" else name.asString,
+                order = index,
                 type = TYPE_BUILTIN,
                 fields = gson.toJson(template.get("fields")),
                 defaultValue = if (defaultField == null || defaultField.isJsonNull) {
@@ -88,4 +164,11 @@ class CredentialTemplatesData(context: Context) {
         private const val BUILTIN_TEMPLATE_VERSION_KEY = "builtin_template_version"
         private val syncMutex = Mutex()
     }
+}
+
+enum class CredentialTemplateMove {
+    TO_TOP,
+    UP,
+    DOWN,
+    TO_BOTTOM,
 }
